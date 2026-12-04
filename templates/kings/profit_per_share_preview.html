@@ -1,0 +1,7 @@
+<div class="form-group">
+    <label for="profit-per-share-preview">Profit Per Share (BDT):</label>
+    <input type="text" id="profit-per-share-preview" class="form-control" readonly
+           value="{{ form.instance.profit_per_share|floatformat:'2g' }}"
+           data-distribution-id="{{ form.distributionAmount.id_for_label }}"
+           data-total-shares="{{ form.total_shares }}" aria-live="polite">
+</div>

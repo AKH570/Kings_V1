@@ -1,0 +1,16 @@
+.live-sales { max-width: 1100px; padding: 28px; margin: 24px auto; color: #263849; }
+.live-sales h1 { text-align: left; margin-bottom: 10px; }
+.live-sales form { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 28px 0 20px; }
+.live-sales input, .live-sales button { font: inherit; padding: 10px 16px; border: 1px solid #bcc8d2; border-radius: 6px; }
+.live-sales button { background: #16605e; color: white; cursor: pointer; }
+.live-sales button:disabled { opacity: .6; cursor: wait; }
+.live-sales-table { overflow-x: auto; background: white; border: 1px solid #dce3e8; border-radius: 8px; }
+.live-sales table { width: 100%; border-collapse: collapse; margin: 0; }
+.live-sales th, .live-sales td { padding: 16px; text-align: right; white-space: nowrap; }
+.live-sales th:first-child, .live-sales td:first-child { text-align: left; }
+.live-sales th { background: #234849; color: white; }
+.live-sales tr + tr { border-top: 1px solid #e1e7eb; }
+.live-sales .total-row { font-weight: 700; background: #eaf4f2; }
+.live-sales .source-note, #sales-updated { color: #526676; font-size: .9rem; }
+#sales-status[data-error="true"] { color: #a32c24; font-weight: 600; }
+@media (max-width: 600px) { .live-sales { padding: 16px; } }

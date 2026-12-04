@@ -1,0 +1,54 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - King's Sales</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/kingsinputdata.css' %}">
+     <link rel="stylesheet" href="{% static 'css/login.css' %}">
+</head>
+<body style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; background-color: #f4f7f6;">
+    <div class="login-info-box">
+    <h3>Welcome Back!</h3>
+    
+    <p>
+        Please log in using the credentials shared with you.
+    </p>
+
+    <p>
+        After successful login, you will be able to access:
+    </p>
+
+    <ul>
+        <li>Daily Sales of current month</li>
+        <li>Sales History</li>
+        <li>Grand Total</li>
+        <li>Average Sales</li>
+        <li>Revenue Reports</li>
+    </ul>
+</div>
+    <main class="form-container" style="margin-top: 2rem;">
+     
+        <form method="post">
+            <h1>Login</h1>
+            {% csrf_token %}
+            {% if form.errors %}
+                <p style="color: red; text-align: center;">Invalid username or password.</p>
+            {% endif %}
+            <div class="form-row">
+                {{ form.username.label_tag }}
+                {{ form.username }}
+            </div>
+            <div class="form-row">
+                {{ form.password.label_tag }}
+                {{ form.password }}
+            </div>
+            <button type="submit">Sign In</button>
+        </form>
+    </main>
+</body>
+</html>

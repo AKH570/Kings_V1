@@ -1,0 +1,14 @@
+For profit per share:
+Updated files:
+- kingsapp/models.py
+- kingsapp/forms.py
+- kingsapp/admin.py
+- kingsapp/tests.py
+- templates/kings/profit_distribution.html
+- templates/kings/profit_distribution1.html
+New files:
+- kingsapp/profit_calculations.py
+- kingsapp/migrations/0007_kingsprofit_profit_per_share.py
+- kingsapp/migrations/0008_backfill_profit_per_share.py
+- templates/kings/profit_per_share_preview.html
+- static/js/profit_per_share.js

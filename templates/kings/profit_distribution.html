@@ -1,0 +1,114 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Data</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/kingshowdata.css' %}">
+    <link rel="stylesheet" href="{% static 'css/profit_distribution.css' %}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+</head>
+<body>
+    {% include 'kings/kingsnavbar.html' %}
+    <!-- <h1>Profit Share Data</h1> -->
+    
+<div class="container">
+    <!-- Left Column: Add New Profit Data Form -->
+    <div class="form-container">
+        <h2>{% if editing_profit_data %}Update Profit Data{% else %}Add Here{% endif %}</h2>
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert {% if message.tags %}{{ message.tags }}{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+        <form method="post" action="{% if editing_profit_data %}{% url 'update_profit_distribution' editing_profit_data.pk %}{% else %}{% url 'psd' %}{% endif %}">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="{{ form.month.id_for_label }}">Month:</label>
+                {{ form.month }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.totalProfitAmount.id_for_label }}">From Kings:</label>
+                {{ form.totalProfitAmount }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.receiveFromPizza.id_for_label }}">From Pizza:</label>
+                {{ form.receiveFromPizza }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.distributionAmount.id_for_label }}">Distributable Amount:</label>
+                {{ form.distributionAmount }}
+            </div>
+            {% include "kings/profit_per_share_preview.html" %}
+            <div class="form-group">
+                <label for="{{ form.disburseDate.id_for_label }}">Disburse Date(YYYY-MM-DD):</label>
+                {{ form.disburseDate }}
+            </div>
+            <!-- <div class="form-group">
+                <label for="{{ form.status.id_for_label }}">Status:</label>
+                {{ form.status }}
+            </div> -->
+            <div class="form-group">
+                <label for="{{ form.remarks.id_for_label }}">Remarks:</label>
+                {{ form.remarks }}
+            </div>
+            <button type="submit">
+                {% if editing_profit_data %}Update Data{% else %}Add Data{% endif %}
+            </button>
+            {% if editing_profit_data %}
+                <a class="cancel-edit-button" href="{% url 'psd' %}">Cancel</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Right Column: Profit Distribution History -->
+    <div class="history-container">
+        <!-- <h2> Distribution History</h2> -->
+        <table>
+            <thead>
+                <tr>
+                    <th>Month</th>
+                    <th>From Kings(Tk)</th>
+                    <th>From Pizza(Tk)</th>
+                    <th>Disburse(Tk)</th>
+                    <th>Profit Per Share</th>
+                    <th>Disburse Date</th>
+                    <th>Status</th>
+                    <th>Remarks</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for kingsProfitData in kingsProfitDataList %}
+                    <tr>
+                        <td>{{ kingsProfitData.month|date:"F Y" }}</td>
+                        <td>{{ kingsProfitData.totalProfitAmount|floatformat:2|default:"-" }}</td>
+                        <td>{{ kingsProfitData.receiveFromPizza|floatformat:2|default:"-" }}</td>
+                        <td>{{ kingsProfitData.distributionAmount|floatformat:2 }}</td>
+                        <td>{{ kingsProfitData.profit_per_share|floatformat:"2g" }}</td>
+                        <td>{{ kingsProfitData.disburseDate|date:"d-M-Y"|default:"-" }}</td>
+                        <td><span class="status-{{ kingsProfitData.status|lower }}">{{ kingsProfitData.status }}</span></td>
+                        <td>{{ kingsProfitData.remarks|default:"-" }}</td>
+                        <td>
+                            <a class="edit-button" href="{% url 'update_profit_distribution' kingsProfitData.pk %}">Edit</a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="9" style="text-align: center;">No profit distribution records found.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+<script src="{% static 'js/profit_per_share.js' %}" defer></script>
+</body>
+</html>
