@@ -1,277 +1,76 @@
-{% load static %}
-{% load custom_filters %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sales Report</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'css/kingshowdata.css' %}">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
-    <style>
-        @keyframes blink-animation {
-            0% { opacity: 1; color: inherit; }
-            50% { opacity: 0.5; color: red; }
-            100% { opacity: 1; color: inherit; }
-        }
-        .blink {
-            animation: blink-animation 1.5s ease-in-out infinite;
-        }
-    </style>
-</head>
-<body>
-{% include 'kings/kingsnavbar.html' %}
-    <!-- <h1>King's Sales Report</h1> -->
-    <h2 style="text-align:center; margin: 15px 40px 0 0; color: #cd0c9a; font-size: 1.2rem;"> {{ report_date|date:"F Y" }}</h2>
-    <div class="main-container">
-        <div class="summary-section">
-            <h3 class="overview-heading">
-                <span>Sales Overview | </span>
-                <span class="overview-date">{{ last_updated_date|date:"d-M-Y"|default:"N/A" }}</span>
-            </h3>
-            <div class="summary-item">
-                <span class="summary-label">Total FMP Sale</span>
-                <span class="summary-value">{{ total_fmp_sale|floatformat:2|default:"0.00" }}</span>
-            </div>
-            <div class="summary-item">
-                <span class="summary-label">Total Foodpanda Sale</span>
-                <span class="summary-value">{{ total_foodpanda_sale|floatformat:2|default:"0.00" }}</span>
-            </div>
-            <div class="summary-item">
-                <span class="summary-label">Foodpanda Net (After 22.00%)</span>
-                <span class="summary-value">{{ foodpanda_net_sale|floatformat:2|default:"0.00" }}</span>
-            </div>
-            <div class="summary-item">
-                <span class="summary-label">Average Daily Sale</span>
-                <span class="summary-value">{{ average_sale|floatformat:2|default:"0.00" }}</span>
-            </div>
-            <div class="summary-item total">
-                <span class="summary-label">Grand Total</span>
-                <span class="summary-value">{{ grand_total_sale|floatformat:2|default:"0.00" }}</span>
-            </div>
-            <div class="summary-item total">
-                <span class="summary-label">Net Total</span>
-                <span class="summary-value">{{ net_total_sale|floatformat:2|default:"0.00" }}</span>
-            </div>
-            <div class="summary-item total blink">
-                <span class="summary-label">Projection of Grand Total</span>
-                <span class="summary-value">{{ projected_grand_total|floatformat:2|default:"0.00" }}</span>
-            </div>
-            <!-- <div class="summary-item">
-                <span class="summary-label">Last Updated</span>
-                <span class="summary-value">{{ last_updated_date|date:"d-M-Y"|default:"N/A" }}</span>
-            </div> -->
-
-            <!-- Sales Comparison Section -->
-            <div class="sales-comparison">
-                <h3>Daily Sales Comparison</h3>
-                <table>
-                    <tr>
-                        <th>Date</th>
-                        <th>Total Sales</th>
-                    </tr>
-                    <tr>
-                        <td>Current Day ({{ current_day_sales.date|date:"Y-m-d" }})</td>
-                        <td>{{ current_day_sales.total_sale|floatformat:2 }}</td>
-                    </tr>
-                    <tr>
-                        <td>Previous Month ({{ prev_month_sales.date|date:"Y-m-d" }})</td>
-                        <td>{{ prev_month_sales.total_sale|floatformat:2 }}</td>
-                    </tr>
-                    <tr>
-                        <td>Difference</td>
-                        <td>{{ current_day_sales.total_sale|sub:prev_month_sales.total_sale|floatformat:2 }}</td>
-                    </tr>
-                </table>
-            </div>
-
-            <div style="margin-top: 2rem;">
-                <h3 style="text-align: center;">Monthly Average Sale</h3>
-                <canvas id="salesChart"></canvas>
-            </div>
-            <div style="margin-top: 2rem;">
-                <h3 style="text-align: center;">Monthly Total Sales</h3>
-                <canvas id="monthlyTotalsChart"></canvas>
-            </div>
-        </div>
-        <div class="report-section">
-            <table>
-                <thead>
-                    <tr>
-                        <th class="date-col">Entry Date</th>
-                        <th class="numeric-col">FMP Sale</th>
-                        <th class="numeric-col">Food Panda Sale</th>
-                        <th class="numeric-col">Subtotal</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for sale in showSaleData %}
-                    <tr>
-                        <td class="date-col">{{ sale.create_date|date:"d-M" }}</td>
-                        <td class="numeric-col">{{ sale.FMP_sale|floatformat:2 }}</td>
-                        <td class="numeric-col">{{ sale.foodpanda|floatformat:2 }}</td>
-                        <td class="numeric-col">{{ sale.total_sale|floatformat:2 }}</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    </div>
-
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            // Register the datalabels plugin with Chart.js
-            Chart.register(ChartDataLabels);
-
-            const labels = {{ chart_labels|safe }};
-            const data = {{ chart_data|safe }};
-
-            // Define a palette of colors for the chart bars
-            const colorPalette = [
-                'rgba(255, 99, 132, 0.6)',
-                'rgba(54, 162, 235, 0.6)',
-                'rgba(255, 206, 86, 0.6)',
-                'rgba(75, 192, 192, 0.6)',
-                'rgba(153, 102, 255, 0.6)',
-                'rgba(255, 159, 64, 0.6)',
-                'rgba(231, 76, 60, 0.6)',
-                'rgba(46, 204, 113, 0.6)',
-                'rgba(52, 152, 219, 0.6)',
-                'rgba(142, 68, 173, 0.6)',
-                'rgba(241, 196, 15, 0.6)',
-                'rgba(26, 188, 156, 0.6)'
-            ];
-
-            const ctx = document.getElementById('salesChart').getContext('2d');
-            const salesChart = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: labels,
-                    datasets: [{
-                        label: 'Average Daily Sale',
-                        data: data,
-                        backgroundColor: colorPalette,
-                        barPercentage: 0.2,
-                        borderColor: colorPalette.map(color => color.replace('0.6', '1')), // Create solid border colors
-                        borderWidth: 1
-                    }]
-                },
-                options: {
-                    scales: {
-                        y: { 
-                            beginAtZero: true,
-                            ticks: {
-                                display: false // Hides the y-axis labels
-                            }
-                        }
-                    },
-                    plugins: {
-                        tooltip: {
-                            enabled: false // Disable tooltips since we have data labels
-                        },
-                        legend: {
-                            display: false // Hides the legend
-                        },
-                        datalabels: {
-                            // Rotate labels on smaller screens to prevent overlap
-                            rotation: function(context) {
-                                return context.chart.width < 500 ? -90 : 0;
-                            },
-                            // Adjust alignment and anchor based on rotation
-                            align: function(context) { // 'end' places the label to the right of the bar's top
-                                return context.chart.width < 500 ? 'end' : 'top';
-                            },
-                            anchor: 'end',
-                            formatter: (value) => Math.round(value),
-                            // Adjust offset for rotated labels
-                            offset: function(context) {
-                                return context.chart.width < 500 ? 2 : 4;
-                            },
-                            color: '#555',
-                            font: { weight: 'bold' }
-                        }
-                    },
-                    layout: {
-                        padding: {
-                            top: 30 // Add padding to the top of the chart area for the labels
-                        }
-                    }
-                }
-            });
-
-            // --- Monthly Totals Chart ---
-            const monthlyTotalsCtx = document.getElementById('monthlyTotalsChart').getContext('2d');
-            const monthlyTotalsChart = new Chart(monthlyTotalsCtx, {
-                type: 'bar',
-                data: {
-                    labels: labels, // Reuse labels from the first chart
-                    datasets: [
-                        {
-                            label: 'Grand Total Sale',
-                            data: {{ monthly_grand_total_data|safe }},
-                            backgroundColor: 'rgba(75, 192, 192, 0.6)',
-                            borderColor: 'rgba(75, 192, 192, 1)',
-                            borderWidth: 1
-                        },
-                        {
-                            label: 'Foodpanda Sale',
-                            data: {{ monthly_foodpanda_total_data|safe }},
-                            backgroundColor: 'rgba(255, 99, 132, 0.6)',
-                            borderColor: 'rgba(255, 99, 132, 1)',
-                            borderWidth: 1
-                        }
-                    ]
-                },
-                options: {
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            ticks: {
-                                callback: function(value) {
-                                    return value.toLocaleString(); // Format y-axis labels
-                                }
-                            }
-                        }
-                    },
-                    plugins: {
-                        legend: { display: true },
-                        datalabels: {
-                            display: true,
-                            rotation: -90, // Rotate labels to be vertical
-                            align: 'end', // Aligns the label to the top of its bounding box
-                            anchor: 'end',  // Anchors the label to the top of the bar
-                            formatter: (value) => {
-                                if (value === 0) {
-                                    return '';
-                                }
-                                // Format large numbers to be more readable (e.g., 1.96M, 1.5k)
-                                // Using 2 decimal places for millions to avoid aggressive rounding.
-                                if (value >= 1000000) {
-                                    return (value / 1000000).toFixed(2) + 'M';
-                                }
-                                if (value >= 1000) {
-                                    return (value / 1000).toFixed(1) + 'k';
-                                }
-                                return Math.round(value); // Show full number for values < 1000
-                            },
-                            font: {
-                                weight: 'bold'
-                            },
-                            color: '#444'
-                        }
-                    }
-                },
-                layout: {
-                    padding: {
-                        top: 50 // Increase padding to ensure labels have enough space
-                    }
-                }
-            });
-        });
-    </script>
-</body>
-</html>
+{% extends 'base_adminlte.html' %}
+{% load static custom_filters %}
+{% block content %}
+<div class="page-heading">
+  <div><p class="eyebrow">SALES OVERVIEW</p><h1>King's Sales Dashboard</h1><p>Latest entry: {{ last_updated_date|date:"d M Y"|default:"No entries yet" }}</p></div>
+  <div class="report-period"><span>Reporting month</span>{{ report_date|date:"F Y" }}</div>
+</div>
+<section class="kpi-summary" aria-label="Sales summary">
+  <div class="kpi-grid">
+    <article class="small-box kpi-card text-bg-primary">
+      <div class="inner"><p class="kpi-value" data-kpi="grand_total_sale">{{ grand_total_sale|floatformat:"2g"|default:"0.00" }}</p><h2>Grand Total Sales</h2></div>
+      <svg class="small-box-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M2 3h3l3 12h12l3-9H6M9 19a2 2 0 1 0 0 4 2 2 0 0 0 0-4m10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4"/></svg>
+      <div class="small-box-footer">FMP + Foodpanda gross sales</div>
+    </article>
+    <article class="small-box kpi-card text-bg-success">
+      <div class="inner"><p class="kpi-value" data-kpi="net_total_sale">{{ net_total_sale|floatformat:"2g"|default:"0.00" }}</p><h2>Net Total Sales</h2></div>
+      <svg class="small-box-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M3 14h4v9H3zm7-6h4v15h-4zm7-7h4v22h-4z"/></svg>
+      <div class="small-box-footer">After Foodpanda commission</div>
+    </article>
+    <article class="small-box kpi-card text-bg-warning">
+      <div class="inner"><p class="kpi-value" data-kpi="total_fmp_sale" id="fmp-total" data-value="{{ total_fmp_sale|floatformat:'2u' }}">{{ total_fmp_sale|floatformat:"2g"|default:"0.00" }}</p><h2>Total FMP Sales</h2></div>
+      <svg class="small-box-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M3 2h18v21l-3-2-3 2-3-2-3 2-3-2-3 2z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 7h10M7 11h10M7 15h6" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+      <div class="small-box-footer">Reporting month total</div>
+    </article>
+    <article class="small-box kpi-card text-bg-danger">
+      <div class="inner"><p class="kpi-value" data-kpi="total_foodpanda_sale" id="foodpanda-total" data-value="{{ total_foodpanda_sale|floatformat:'2u' }}">{{ total_foodpanda_sale|floatformat:"2g"|default:"0.00" }}</p><h2>Total Foodpanda Sales</h2></div>
+      <svg class="small-box-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M2 5h12v13H2zm13 5h5l4 5v3h-9zM6 17a3 3 0 1 0 0 6 3 3 0 0 0 0-6m13 0a3 3 0 1 0 0 6 3 3 0 0 0 0-6"/></svg>
+      <div class="small-box-footer">Before commission</div>
+    </article>
+    <article class="small-box kpi-card text-bg-info">
+      <div class="inner"><p class="kpi-value" data-kpi="foodpanda_net_sale">{{ foodpanda_net_sale|floatformat:"2g"|default:"0.00" }}</p><h2>Foodpanda Net Sales</h2></div>
+      <svg class="small-box-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M2 5h20v16H2z" fill="none" stroke="currentColor" stroke-width="2"/><path d="m7 13 3 3 7-7" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+      <div class="small-box-footer">After 22% commission</div>
+    </article>
+    <article class="small-box kpi-card text-bg-secondary">
+      <div class="inner"><p class="kpi-value" data-kpi="average_sale">{{ average_sale|floatformat:"2g"|default:"0.00" }}</p><h2>Average Daily Sales</h2></div>
+      <svg class="small-box-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M3 4h18v18H3z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 1v6M17 1v6M6 12h3m2 0h3m2 0h3M6 17h3m2 0h3m2 0h3" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+      <div class="small-box-footer">Average per sales entry</div>
+    </article>
+  </div>
+</section>
+<noscript><p class="alert alert-light">Enable JavaScript to view charts. All sales figures remain available below.</p></noscript>
+<div class="chart-grid">
+  <section class="card"><div class="card-header"><h2>Daily sales by channel</h2><p class="card-subtitle">FMP and Foodpanda gross sales</p></div><div class="card-body"><div class="chart-wrap"><canvas id="daily-channel-chart" role="img" aria-label="Daily FMP versus Foodpanda sales; values are in the daily sales table" hidden></canvas><p class="chart-status" id="daily-channel-chart-status">Chart loading. Figures are available in the daily sales table.</p></div></div></section>
+  <section class="card"><div class="card-header"><h2>Sales distribution</h2><p class="card-subtitle">Share of gross sales this month</p></div><div class="card-body"><div class="chart-wrap"><canvas id="distribution-chart" role="img" aria-label="FMP and Foodpanda share of gross sales; totals are in the summary cards" hidden></canvas><p class="chart-status" id="distribution-chart-status">Chart loading. Figures are available in the summary cards.</p></div><div class="distribution-key"><span><i class="key-dot" aria-hidden="true"></i>FMP</span><span><i class="key-dot foodpanda" aria-hidden="true"></i>Foodpanda</span></div></div></section>
+</div>
+<section class="card section-space"><div class="card-header"><h2>Daily total sales trend</h2><p class="card-subtitle">Combined gross sales on recorded dates</p></div><div class="card-body"><div class="chart-wrap trend"><canvas id="daily-trend-chart" role="img" aria-label="Daily total sales trend; subtotals are in the daily sales table" hidden></canvas><p class="chart-status" id="daily-trend-chart-status">Chart loading. Figures are available in the daily sales table.</p></div></div></section>
+<div class="detail-grid">
+  <section class="card"><div class="card-header"><h2>Projected Grand Total</h2><p class="card-subtitle">{{ report_date|date:"F Y" }}</p></div><div class="card-body"><p class="projection-value" data-kpi="projected_grand_total">{{ projected_grand_total|floatformat:"2g"|default:"0.00" }}</p><p class="card-subtitle">Based on the existing sales average and days in the reporting month.</p></div></section>
+  <section class="card"><div class="card-header"><h2>Daily sales comparison</h2><p class="card-subtitle">Latest reporting day against the previous month</p></div><div class="card-body"><dl class="comparison-grid">
+    <div><dt>Current Day<small>{{ current_day_sales.date|date:"d M Y" }}</small></dt><dd data-comparison="current">{{ current_day_sales.total_sale|floatformat:"2g" }}</dd></div>
+    <div><dt>Previous Month<small>{{ prev_month_sales.date|date:"d M Y" }}</small></dt><dd data-comparison="previous">{{ prev_month_sales.total_sale|floatformat:"2g" }}</dd></div>
+    <div><dt>Difference</dt><dd data-comparison="difference">{{ current_day_sales.total_sale|sub:prev_month_sales.total_sale|floatformat:"2g" }}</dd></div>
+  </dl></div></section>
+</div>
+<section class="card"><div class="card-header"><h2>Daily sales ledger</h2><p class="card-subtitle">All entries for {{ report_date|date:"F Y" }}</p></div>
+  <div class="table-responsive" role="region" aria-label="Daily sales table" tabindex="0"><table class="table table-hover sales-table" id="daily-sales-table">
+    <thead><tr><th scope="col">Entry Date</th><th scope="col" class="amount">FMP Sale</th><th scope="col" class="amount">Foodpanda Sale</th><th scope="col" class="amount">Subtotal</th></tr></thead>
+    <tbody>{% for sale in showSaleData %}
+      <tr data-sale-date="{{ sale.create_date|date:'Y-m-d' }}" data-fmp="{{ sale.FMP_sale|floatformat:'2u' }}" data-foodpanda="{{ sale.foodpanda|floatformat:'2u' }}" data-total="{{ sale.total_sale|floatformat:'2u' }}"><td>{{ sale.create_date|date:"d M Y" }}</td><td class="amount">{{ sale.FMP_sale|floatformat:"2g" }}</td><td class="amount">{{ sale.foodpanda|floatformat:"2g" }}</td><td class="amount subtotal">{{ sale.total_sale|floatformat:"2g" }}</td></tr>
+    {% empty %}<tr><td colspan="4" class="empty-row">No sales entries for this reporting month.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+<div class="history-grid">
+  <section class="card"><div class="card-header"><h2>Monthly Average Sale</h2><p class="card-subtitle">Archived months and the current reporting month</p></div><div class="card-body"><div class="chart-wrap"><canvas id="salesChart" role="img" aria-label="Monthly average daily sales" hidden></canvas><p class="chart-status" id="salesChart-status">Enable JavaScript to view monthly averages.</p></div></div></section>
+  <section class="card"><div class="card-header"><h2>Monthly Total Sales</h2><p class="card-subtitle">Grand total and Foodpanda gross sales</p></div><div class="card-body"><div class="chart-wrap"><canvas id="monthlyTotalsChart" role="img" aria-label="Monthly grand total and Foodpanda sales" hidden></canvas><p class="chart-status" id="monthlyTotalsChart-status">Enable JavaScript to view monthly totals.</p></div></div></section>
+</div>
+{{ chart_labels|json_script:"monthly-labels" }}
+{{ chart_data|json_script:"monthly-averages" }}
+{{ monthly_grand_total_data|json_script:"monthly-grand-totals" }}
+{{ monthly_foodpanda_total_data|json_script:"monthly-foodpanda-totals" }}
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'vendor/chartjs/chart.umd.js' %}" defer></script>
+<script src="{% static 'js/kings-dashboard.js' %}" defer></script>
+{% endblock %}

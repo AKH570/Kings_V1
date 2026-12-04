@@ -1,0 +1,56 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}King's Sales Dashboard{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'vendor/adminlte/css/adminlte.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/kings-dashboard.css' %}">
+</head>
+<body class="layout-fixed sidebar-expand-lg kings-dashboard">
+  <a class="skip-link" href="#main-content">Skip to sales report</a>
+  <div class="app-wrapper">
+    <header class="app-header navbar navbar-expand bg-body">
+      <div class="container-fluid">
+        <button class="btn sidebar-toggle" type="button" data-lte-toggle="sidebar" aria-controls="dashboard-sidebar" aria-label="Toggle navigation" aria-expanded="false"><span aria-hidden="true">☰</span></button>
+        <span class="header-label">KING'S <span class="header-divider">/</span> Sales dashboard</span>
+        <a class="btn btn-brand ms-auto" href="{% url 'entrypage' %}">New entry</a>
+      </div>
+    </header>
+    <aside class="app-sidebar" id="dashboard-sidebar" aria-label="Main navigation">
+      <div class="sidebar-brand">
+        <a href="{% url 'entrypage' %}" class="brand-link" title="King's entry page"><img src="{% static 'images/kings_3.png' %}" alt="King's" class="brand-logo"></a>
+      </div>
+      <div class="sidebar-wrapper">
+        <p class="sidebar-caption">BUSINESS OVERVIEW</p>
+        <nav aria-label="King's">
+          <ul class="nav sidebar-menu flex-column">
+            <li class="nav-item"><a class="nav-link active" aria-current="page" href="{% url 'showdata' %}"><span class="nav-symbol" aria-hidden="true">▦</span><p>Dashboard</p></a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'show_archive' %}"><span class="nav-symbol" aria-hidden="true">▤</span><p>Archive</p></a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'psd' %}"><span class="nav-symbol" aria-hidden="true">◈</span><p>Revenue</p></a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'entrypage' %}"><span class="nav-symbol" aria-hidden="true">＋</span><p>Entry</p></a></li>
+          </ul>
+        </nav>
+        <div class="sidebar-secondary">
+          <a class="nav-link" href="{% url 'pizzapp:pizzaentry' %}">Switch to Pizza</a>
+          {% if user.is_authenticated %}
+          <a class="nav-link" href="{% url 'logout' %}">Logout</a>
+          {% else %}
+          <a class="nav-link" href="{% url 'login' %}">Login</a>
+          {% endif %}
+        </div>
+        <div class="sidebar-note">King's sales workspace<br><span>Every day's business, in view.</span></div>
+      </div>
+    </aside>
+    <main class="app-main" id="main-content" tabindex="-1">
+      <div class="app-content">
+        <div class="container-fluid dashboard-container">{% block content %}{% endblock %}</div>
+      </div>
+    </main>
+    <footer class="app-footer"><strong>King's</strong><span>Sales &amp; performance</span></footer>
+  </div>
+  <script src="{% static 'vendor/adminlte/js/adminlte.min.js' %}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
