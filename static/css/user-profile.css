@@ -1,0 +1,26 @@
+/* Shared AdminLTE user menu, also scoped for the legacy navigation headers. */
+.account-menu{position:relative;flex:0 0 auto;margin-left:.75rem;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:1rem;line-height:1.5;text-align:left}
+.account-menu *{box-sizing:border-box}
+.account-menu .account-toggle{display:flex;align-items:center;gap:.6rem;max-width:260px;min-height:44px;padding:.25rem .5rem;border:0;border-radius:.5rem;background:transparent;color:var(--bs-body-color,#252236);font:inherit;cursor:pointer}
+.account-menu .account-toggle:hover,.account-menu .account-toggle[aria-expanded="true"]{background:var(--bs-tertiary-bg,#f0f2f5)}
+.account-menu .account-toggle::after{content:"";display:inline-block;margin-left:.2rem;border-top:.3em solid;border-right:.3em solid transparent;border-bottom:0;border-left:.3em solid transparent}
+.account-menu .account-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.875rem;font-weight:600}
+.account-menu .account-avatar{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;border-radius:50%;background:#e7f0ff;color:#084298;font-weight:700;letter-spacing:.02em}
+.account-menu .account-avatar-small{width:34px;height:34px;font-size:.8125rem}
+.account-menu .account-panel{display:none;position:absolute;inset:100% 0 auto auto;width:300px;min-width:0;max-width:calc(100vw - 2rem);margin:.5rem 0 0;padding:0;overflow:hidden;border:1px solid var(--bs-border-color,#dee2e6);border-radius:.75rem;background:var(--bs-body-bg,#fff);box-shadow:0 8px 28px #00000026;z-index:1080}
+.account-menu .account-panel.show{display:block}
+.account-menu .account-header{height:auto;padding:1.5rem 1rem;text-align:center;background:#0d6efd;color:#fff}
+.account-menu .account-avatar-large{width:88px;height:88px;border:3px solid #ffffff80;box-shadow:0 3px 9px #00000026;font-size:1.75rem;margin-bottom:.8rem}
+.account-menu .account-full-name{margin:0 0 .35rem;color:#fff;font-size:1.125rem;font-weight:600;line-height:1.4;overflow-wrap:anywhere}
+.account-menu .account-role{margin:0 0 .4rem;color:#fff;font-size:.875rem;overflow-wrap:anywhere}
+.account-menu .account-membership{display:block;color:#fff;font-size:.8125rem}
+.account-menu .account-footer{display:flex;justify-content:flex-end;padding:1rem;background:var(--bs-tertiary-bg,#f8f9fa)}
+.account-menu .account-footer form{display:block;width:auto;margin:0;padding:0;border:0;box-shadow:none;background:transparent}
+.account-menu .account-signout{display:inline-block;width:auto;margin:0;padding:.45rem .9rem;border:1px solid var(--bs-danger-text-emphasis,#b02a37);border-radius:.375rem;background:transparent;color:var(--bs-danger-text-emphasis,#b02a37);font:inherit;font-size:.875rem;font-weight:600;cursor:pointer}
+.account-menu .account-signout:hover{background:#b02a37;border-color:#b02a37;color:#fff}
+.account-menu :focus-visible{outline:3px solid #75aaff;outline-offset:2px}
+.profile-legacy-header{flex-wrap:wrap;gap:.75rem}
+.profile-legacy-header .navbar-collapse{margin-left:auto}
+.profile-legacy-header .navbar-links{align-items:center;flex-wrap:wrap}
+.profile-welcome-header{position:absolute;top:0;left:0;right:0;display:flex;justify-content:flex-end;padding:1rem;z-index:10}
+@media(max-width:575.98px){.account-menu{margin-left:.25rem}.account-menu .account-name{max-width:70px}.account-menu .account-toggle{gap:.35rem;padding:.25rem}.kings-dashboard .app-header .header-label{flex:1;min-width:0;max-width:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kings-dashboard .app-header .btn-brand{padding:.5rem;font-size:.75rem;white-space:nowrap}.profile-legacy-header{padding:1rem}.profile-legacy-header .navbar-collapse{order:3;flex-basis:100%}.profile-legacy-header>.account-menu{margin-left:auto}.profile-legacy-header .navbar-links{gap:.75rem}}

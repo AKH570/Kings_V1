@@ -29,6 +29,7 @@ def dashBoard(request):
 		form = SaleDataForm(request.POST)
 		if form.is_valid():
 			sale_instance = form.save()
+			messages.success(request, 'Successfully save')
 			return redirect('entrypage')
 		else:
 			print(form.errors)
@@ -210,7 +211,7 @@ def showArchive(request):
     return render(request, 'kings/archive_data.html', context)
 
 @login_required(login_url='login')
-def profitDistribution(request):
+def profitDistribution(request, add_profit=False):
     # Get all kings profit data, ordered by month in descending order
     kings_profit_data = kingsProfit.objects.order_by('-month')
     
@@ -246,7 +247,8 @@ def profitDistribution(request):
         'kingsProfitDataList': kings_profit_data,
         'form': form,
     }
-    return render(request, 'kings/profit_distribution.html', context)
+    template = 'kings/add_profit.html' if add_profit or request.method == 'POST' else 'kings/profit_distribution.html'
+    return render(request, template, context)
 
 @login_required(login_url='login')
 def update_profit_distribution(request, pk):
@@ -270,7 +272,7 @@ def update_profit_distribution(request, pk):
         'form': form,
         'editing_profit_data': profit_data,
     }
-    return render(request, 'kings/profit_distribution.html', context)
+    return render(request, 'kings/add_profit.html', context)
 
 # ====== Month view report
 @login_required(login_url='login')

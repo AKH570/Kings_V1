@@ -46,7 +46,8 @@
     }
 </style>
 
-<nav class="navbar">
+{% include 'includes/user_profile_assets.html' %}
+<nav class="navbar profile-legacy-header">
     <div class="navbar-brand">
         <a href="{% url 'pizzapp:pizzaentry' %}" title="Go to Entry Page">
             <img src="{% static 'images/ovenpizza1.png' %}" alt="" class="navbar-logo">
@@ -80,6 +81,7 @@
            
         </ul>
     </div>
+    {% include 'includes/user_profile.html' %}
 </nav>
 
 <!-- Simple script to toggle the menu on click -->

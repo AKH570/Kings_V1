@@ -7,15 +7,18 @@
   <title>{% block title %}King's Sales Dashboard{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'vendor/adminlte/css/adminlte.min.css' %}">
   <link rel="stylesheet" href="{% static 'css/kings-dashboard.css' %}">
+  {% include 'includes/user_profile_assets.html' %}
+  {% block extra_css %}{% endblock %}
 </head>
 <body class="layout-fixed sidebar-expand-lg kings-dashboard">
   <a class="skip-link" href="#main-content">Skip to sales report</a>
   <div class="app-wrapper">
     <header class="app-header navbar navbar-expand bg-body">
       <div class="container-fluid">
-        <button class="btn sidebar-toggle" type="button" data-lte-toggle="sidebar" aria-controls="dashboard-sidebar" aria-label="Toggle navigation" aria-expanded="false"><span aria-hidden="true">☰</span></button>
-        <span class="header-label">KING'S <span class="header-divider">/</span> Sales dashboard</span>
+        <button class="btn sidebar-toggle" type="button" data-lte-toggle="sidebar" aria-controls="dashboard-sidebar" aria-label="Toggle navigation" aria-expanded="false"><span class="sidebar-icon icon-list" aria-hidden="true"></span></button>
+        <span class="header-label">KING'S <span class="header-divider">/</span> {% block header_label %}Sales dashboard{% endblock %}</span>
         <a class="btn btn-brand ms-auto" href="{% url 'entrypage' %}">New entry</a>
+        {% include 'includes/user_profile.html' %}
       </div>
     </header>
     <aside class="app-sidebar" id="dashboard-sidebar" aria-label="Main navigation">
@@ -25,19 +28,29 @@
       <div class="sidebar-wrapper">
         <p class="sidebar-caption">BUSINESS OVERVIEW</p>
         <nav aria-label="King's">
-          <ul class="nav sidebar-menu flex-column">
-            <li class="nav-item"><a class="nav-link active" aria-current="page" href="{% url 'showdata' %}"><span class="nav-symbol" aria-hidden="true">▦</span><p>Dashboard</p></a></li>
-            <li class="nav-item"><a class="nav-link" href="{% url 'show_archive' %}"><span class="nav-symbol" aria-hidden="true">▤</span><p>Archive</p></a></li>
-            <li class="nav-item"><a class="nav-link" href="{% url 'psd' %}"><span class="nav-symbol" aria-hidden="true">◈</span><p>Revenue</p></a></li>
-            <li class="nav-item"><a class="nav-link" href="{% url 'entrypage' %}"><span class="nav-symbol" aria-hidden="true">＋</span><p>Entry</p></a></li>
+          <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" data-accordion="false" data-animation-speed="180">
+            <li class="nav-item"><a class="nav-link{% block dashboard_active %} active{% endblock %}" {% block dashboard_current %}aria-current="page"{% endblock %} href="{% url 'showdata' %}"><span class="sidebar-icon icon-speedometer2" aria-hidden="true"></span><p>Dashboard</p></a></li>
+            <li class="nav-item"><a class="nav-link{% block archive_active %}{% endblock %}" {% block archive_current %}{% endblock %} href="{% url 'show_archive' %}"><span class="sidebar-icon icon-archive" aria-hidden="true"></span><p>Archive</p></a></li>
+            {% with current=request.resolver_match.url_name %}
+            <li class="nav-item{% if current == 'psd' or current == 'addprofit' or current == 'update_profit_distribution' %} menu-open{% endif %}">
+              <button type="button" class="nav-link revenue-toggle{% if current == 'psd' or current == 'addprofit' or current == 'update_profit_distribution' %} revenue-current{% endif %}" aria-controls="revenue-submenu" aria-expanded="{% if current == 'psd' or current == 'addprofit' or current == 'update_profit_distribution' %}true{% else %}false{% endif %}">
+                <span class="sidebar-icon icon-wallet2" aria-hidden="true"></span><p>Revenue<span class="nav-arrow sidebar-icon icon-chevron-right" aria-hidden="true"></span></p>
+              </button>
+              <ul class="nav nav-treeview" id="revenue-submenu">
+                <li class="nav-item"><a class="nav-link{% if current == 'psd' or current == 'update_profit_distribution' %} active{% endif %}" {% if current == 'psd' or current == 'update_profit_distribution' %}aria-current="page"{% endif %} href="{% url 'psd' %}"><span class="sidebar-icon icon-bar-chart" aria-hidden="true"></span><p>Revenue Overview</p></a></li>
+                <li class="nav-item"><a class="nav-link{% if current == 'addprofit' %} active{% endif %}" {% if current == 'addprofit' %}aria-current="page"{% endif %} href="{% url 'addprofit' %}"><span class="sidebar-icon icon-plus-circle" aria-hidden="true"></span><p>Add Profit</p></a></li>
+              </ul>
+            </li>
+            {% endwith %}
+            <li class="nav-item"><a class="nav-link{% block entry_active %}{% endblock %}" {% block entry_current %}{% endblock %} href="{% url 'entrypage' %}"><span class="sidebar-icon icon-pencil-square" aria-hidden="true"></span><p>Entry</p></a></li>
           </ul>
         </nav>
         <div class="sidebar-secondary">
-          <a class="nav-link" href="{% url 'pizzapp:pizzaentry' %}">Switch to Pizza</a>
+          <a class="nav-link" href="{% url 'pizzapp:pizzaentry' %}"><span class="sidebar-icon icon-arrow-repeat" aria-hidden="true"></span><span>Switch to Pizza</span></a>
           {% if user.is_authenticated %}
-          <a class="nav-link" href="{% url 'logout' %}">Logout</a>
+          <a class="nav-link sidebar-logout" href="{% url 'logout' %}"><span class="sidebar-icon icon-box-arrow-right" aria-hidden="true"></span><span>Logout</span></a>
           {% else %}
-          <a class="nav-link" href="{% url 'login' %}">Login</a>
+          <a class="nav-link" href="{% url 'login' %}"><span class="sidebar-icon icon-box-arrow-in-right" aria-hidden="true"></span><span>Login</span></a>
           {% endif %}
         </div>
         <div class="sidebar-note">King's sales workspace<br><span>Every day's business, in view.</span></div>

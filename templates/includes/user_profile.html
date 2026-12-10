@@ -1,0 +1,26 @@
+{% if request.user.is_authenticated %}
+{% with profile_user=request.user %}
+<div class="dropdown user-menu account-menu">
+    <button type="button" class="nav-link dropdown-toggle account-toggle" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false" aria-label="User menu for {{ profile_user.get_full_name|default:profile_user.username }}">
+        <span class="account-avatar account-avatar-small rounded-circle" aria-hidden="true">{% if profile_user.first_name %}{{ profile_user.first_name|first|upper }}{{ profile_user.last_name|first|upper }}{% else %}{{ profile_user.username|first|upper }}{% endif %}</span>
+        <span class="account-name">{{ profile_user.get_full_name|default:profile_user.username }}</span>
+    </button>
+    <div class="dropdown-menu dropdown-menu-end account-panel">
+        <div class="user-header text-bg-primary account-header">
+            <span class="account-avatar account-avatar-large rounded-circle shadow" aria-hidden="true">{% if profile_user.first_name %}{{ profile_user.first_name|first|upper }}{{ profile_user.last_name|first|upper }}{% else %}{{ profile_user.username|first|upper }}{% endif %}</span>
+            <p class="account-full-name">{{ profile_user.get_full_name|default:profile_user.username }}</p>
+            {% with roles=profile_user.groups.all %}
+            {% if roles %}<p class="account-role">{% for role in roles %}{{ role.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+            {% endwith %}
+            <small class="account-membership">Member since {{ profile_user.date_joined|date:"F Y" }}</small>
+        </div>
+        <div class="user-footer account-footer">
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger account-signout">Sign Out</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endwith %}
+{% endif %}

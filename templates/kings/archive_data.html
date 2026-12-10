@@ -1,51 +1,61 @@
+{% extends 'base_adminlte.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Archived Sales Reports</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'css/kingshowdata.css' %}">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-</head>
-<body>
-    {% include 'kings/kingsnavbar.html' %}
-    <h1>Sales Histrory</h1>
-    <!-- <h2>Monthly Summaries</h2> -->
-    <div class="main-container" style="justify-content: center;">
-        <div class="report-section">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Month</th>
-                        <th>Total FMP Sale (Tk)</th>
-                        <th>Total Foodpanda Sale (Tk)</th>
-                        <th>Grand Total (Tk)</th>
-                        <th>Net Total (Tk)</th>
-                        <th>Average Sale (Tk)</th>
-                    </tr>
-                </thead>
-                <tbody>
+{% block title %}Archived Sales Reports{% endblock %}
+{% block header_label %}Sales archive{% endblock %}
+{% block dashboard_active %}{% endblock %}
+{% block dashboard_current %}{% endblock %}
+{% block archive_active %} active{% endblock %}
+{% block archive_current %}aria-current="page"{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/kings-archive.css' %}">{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><p class="eyebrow">SALES HISTORY</p><h1>Archived Sales Reports</h1><p>Monthly sales summaries and detailed reports.</p></div>
+  <nav aria-label="Breadcrumb"><ol class="breadcrumb mb-0"><li class="breadcrumb-item"><a href="{% url 'showdata' %}">Dashboard</a></li><li class="breadcrumb-item active" aria-current="page">Archive</li></ol></nav>
+</div>
+<section class="card archive-card" aria-labelledby="archive-heading">
+  <div class="card-header">
+    <div><h2 class="card-title" id="archive-heading">Monthly summaries</h2><p class="card-subtitle">All amounts in Bangladeshi Taka (Tk).</p></div>
+    <div class="card-tools archive-controls" hidden>
+      <div><label for="archive-search" class="form-label">Search archive</label><input id="archive-search" class="form-control form-control-sm" type="search" placeholder="Search months or amounts"></div>
+      <div><label for="archive-year" class="form-label">Year</label><select id="archive-year" class="form-select form-select-sm"><option value="">All years</option></select></div>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="archive-toolbar archive-controls" hidden><label for="archive-size">Rows per page</label><select id="archive-size" class="form-select form-select-sm"><option>10</option><option>25</option><option>50</option><option value="all">All</option></select><button id="archive-reset" type="button" class="btn btn-sm btn-outline-secondary">Reset filters</button></div>
+    <div class="table-responsive" tabindex="0" role="region" aria-label="Archived monthly sales; scroll horizontally to see all columns">
+      <table class="table table-striped table-hover sales-table" id="archive-table">
+        <caption class="visually-hidden">Archived monthly sales summaries</caption>
+        <thead><tr><th scope="col" aria-sort="none"><button type="button" class="archive-sort" data-column="0" disabled>Month<span aria-hidden="true"> &updownarrow;</span></button></th>
+<th scope="col" aria-sort="none"><button type="button" class="archive-sort" data-column="1" disabled>Total FMP Sale (Tk)<span aria-hidden="true"> &updownarrow;</span></button></th>
+<th scope="col" aria-sort="none"><button type="button" class="archive-sort" data-column="2" disabled>Total Foodpanda Sale (Tk)<span aria-hidden="true"> &updownarrow;</span></button></th>
+<th scope="col" aria-sort="none"><button type="button" class="archive-sort" data-column="3" disabled>Grand Total (Tk)<span aria-hidden="true"> &updownarrow;</span></button></th>
+<th scope="col" aria-sort="none"><button type="button" class="archive-sort" data-column="4" disabled>Net Total (Tk)<span aria-hidden="true"> &updownarrow;</span></button></th>
+<th scope="col" aria-sort="none"><button type="button" class="archive-sort" data-column="5" disabled>Average Sale (Tk)<span aria-hidden="true"> &updownarrow;</span></button></th>
+</tr></thead>
+        <tbody>
                     {% for archive in archived_data %}
-                    <tr>
-                        <td>{{ archive.month|date:"F Y" }}</td>
-                        <td>{{ archive.total_fmp_sale|floatformat:2 }}</td>
-                        <td>{{ archive.total_foodpanda_sale|floatformat:2 }}</td>
-                        <td>{{ archive.grand_total_sale|floatformat:2 }}</td>
-                        <td>{{ archive.net_total_sale|floatformat:2 }}</td>
-                        <td>{{ archive.average_daily_sale|floatformat:2 }} <a href="{% url 'month_rpt' archive.id %}" style="margin-left: 15px; font-size: 1.3rem;" title="View Details"><i class="fa-solid fa-circle-info"></i></a></td>
+                    <tr data-archive-row data-year="{{ archive.month|date:'Y' }}">
+                        <td data-sort="{{ archive.month|date:'Y-m-d' }}">{{ archive.month|date:"F Y" }}</td>
+                        <td class="amount" data-sort="{{ archive.total_fmp_sale|floatformat:'2u' }}">{{ archive.total_fmp_sale|floatformat:2 }}</td>
+                        <td class="amount" data-sort="{{ archive.total_foodpanda_sale|floatformat:'2u' }}">{{ archive.total_foodpanda_sale|floatformat:2 }}</td>
+                        <td class="amount" data-sort="{{ archive.grand_total_sale|floatformat:'2u' }}">{{ archive.grand_total_sale|floatformat:2 }}</td>
+                        <td class="amount" data-sort="{{ archive.net_total_sale|floatformat:'2u' }}">{{ archive.net_total_sale|floatformat:2 }}</td>
+                        <td class="amount" data-sort="{{ archive.average_daily_sale|floatformat:'2u' }}">{{ archive.average_daily_sale|floatformat:2 }} <a href="{% url 'month_rpt' archive.id %}" class="archive-details" aria-label="View details for {{ archive.month|date:'F Y' }}" title="View Details">Details &rarr;</a></td>
                     </tr>
                     {% empty %}
                     <tr>
-                        <td colspan="6" style="text-align: center;">No archived data found.</td>
+                        <td colspan="6" class="empty-row">No archived data found.</td>
                     </tr>
                     {% endfor %}
-                </tbody>
-            </table>
-        </div>
+          <tr id="archive-no-results" hidden><td colspan="6" class="empty-row">No matching archived data found.</td></tr>
+        </tbody>
+      </table>
     </div>
-</body>
-</html>
+  </div>
+  <div class="card-footer archive-controls" hidden>
+    <span id="archive-status" role="status" aria-live="polite"></span>
+    <nav aria-label="Archive pagination" class="archive-pagination"><button id="archive-prev" type="button" class="btn btn-sm btn-outline-secondary">Previous</button><span id="archive-page"></span><button id="archive-next" type="button" class="btn btn-sm btn-outline-secondary">Next</button></nav>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/kings-archive.js' %}" defer></script>{% endblock %}

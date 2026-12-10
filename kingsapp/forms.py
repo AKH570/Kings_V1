@@ -20,6 +20,21 @@ class SaleDataForm(forms.ModelForm):
         for field_name, field in self.fields.items():
             field.widget.attrs.update({'class': 'form-input'})
 
+    def clean(self):
+        data = super().clean()
+        from .models import kingsSalesArchv
+        for name in ('FMP_sale', 'foodpanda'):
+            if data.get(name) is not None and data[name] < 0:
+                self.add_error(name, 'Sales amounts cannot be negative.')
+        if data.get('entity') != 'Kings Confectionery':
+            self.add_error('entity', 'Invalid sales entity.')
+        if data.get('create_date') and data.get('entity'):
+            lookup = {'create_date': data['create_date'], 'entity': data['entity']}
+            current = kingsSale.objects.filter(**lookup).exclude(pk=self.instance.pk)
+            if current.exists() or kingsSalesArchv.objects.filter(**lookup).exists():
+                self.add_error('create_date', 'Sales data already exists for the selected date.')
+        return data
+
     class Meta:
         model = kingsSale
         fields = ['entity', 'FMP_sale', 'foodpanda', 'create_date']

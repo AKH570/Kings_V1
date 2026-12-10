@@ -1,0 +1,15 @@
+.monthly-report .page-heading{flex-wrap:wrap}
+.monthly-report-card .card-header{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.monthly-report-title{display:flex;align-items:center;gap:.85rem}
+.monthly-report-icon{display:flex;align-items:center;justify-content:center;flex:0 0 42px;height:42px;border-radius:.65rem;background:#f8e7f0;color:var(--brand)}
+.monthly-report-card .report-period{background:#faf9fc;font-size:.9375rem}
+.monthly-report-card .table-responsive{border:1px solid var(--line);border-radius:.5rem}
+.monthly-sales-table{min-width:640px;border-color:var(--line);--bs-table-striped-bg:#faf9fc;--bs-table-hover-bg:#f8edf4}
+.monthly-sales-table>:not(caption)>*>*{padding:1rem;border-color:var(--line)}
+.monthly-sales-table thead th{background:#f1edf5;color:var(--ink);font-weight:700}
+.monthly-sales-table .daily-total{font-weight:650}
+.monthly-sales-table tfoot>tr>*{background:#f8e7f0;color:var(--brand-dark);font-size:.9375rem;font-weight:700;border-top:2px solid #d9b1c9;white-space:nowrap;font-variant-numeric:tabular-nums}
+.monthly-sales-table tfoot .grand-total{background:var(--brand-dark);color:#fff}
+.monthly-report-card .card-footer{padding:1rem 1.4rem;background:transparent;border-top:1px solid var(--line)}
+.monthly-report-card .card-footer .btn{font-size:.875rem;font-weight:600}
+@media(max-width:767.98px){.monthly-report-card .card-footer{padding:1rem}.monthly-report-card .report-period{width:100%}.monthly-report-card .report-period span{display:inline;margin-right:.5rem}}

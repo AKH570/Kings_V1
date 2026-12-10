@@ -1,0 +1,255 @@
+# Implement Smart Sales Entry in the SalesLook Django Project
+
+## 1. Objective
+
+Implement a new feature called **Smart Sales Entry** on the existing daily sales entry page:
+
+http://127.0.0.1:8000/kingsapp/entrypage/
+
+The objective is to reduce manual data entry by allowing users to copy and paste daily sales messages received through WhatsApp, automatically extract the relevant sales amounts, and populate the existing sales entry form.
+
+## 2. Sample WhatsApp Message
+
+The daily sales message generally follows this format:
+
+```text
+08.FMP:73,371/-
+CITY:38,555/-
+DBBL:00/-
+Fodpd:7,020/-
+CL.SK:-166,845/-
+RW:169,337/-
+LOR:2095/-
+Rgds:Rezwan
+```
+
+## 3. Expected Data Extraction
+
+Extract the following information from the pasted message:
+
+| Message field | Extracted value |
+|---|---:|
+| Reporting Day | 08 |
+| FMP | 73371 |
+| CITY | 38555 |
+| DBBL | 0 |
+| Foodpanda (Fodpd) | 7020 |
+| CL.SK | 166845* |
+| RW | 169337 |
+| LOR | 2095 |
+| Reported By | Rezwan |
+
+*For CL.SK, verify whether the leading hyphen represents a negative amount or a separator according to the existing business logic. Do not silently convert negative values into positive values. Flag ambiguous amounts for user confirmation.*
+
+Inspect the existing Django models, forms, views and templates to identify the correct field mappings. Do not create duplicate database fields for information that already exists.
+
+## 4. User Interface Requirements
+
+Use the existing AdminLTE v4.10.4 design and maintain consistency with the current SalesLook dashboard.
+
+Reference template location:
+
+```text
+E:\Project-django\dashboard\admin-lte-v4.10.4\dist\forms\advanced.html
+```
+
+Add a collapsible card titled **Smart Sales Entry** above the existing manual sales entry form.
+
+The card should contain:
+
+- A suitable WhatsApp or automation icon.
+- A multiline textarea with the placeholder "Paste your daily WhatsApp sales message here..."
+- An **Extract Sales Data** button.
+- A **Clear** button.
+- A success or error notification area.
+- A short instruction explaining how to use this feature.
+
+Use appropriate Bootstrap components, responsive layouts, icons and professional styling consistent with the existing AdminLTE theme.
+
+## 5. Data Extraction Logic
+
+Implement the message extraction using Python regular expressions (Regex).
+
+Do not use any external AI API or paid service at this stage.
+
+The parser must support:
+
+- Comma-separated amounts, such as `73,371`.
+- Amounts without commas, such as `73371`.
+- Zero values, such as `00` or `0`.
+- Decimal amounts where supported by the existing model.
+- Removal of currency suffixes such as `/-`.
+- Uppercase and lowercase field names.
+- Extra spaces and blank lines.
+- Different field ordering.
+- Foodpanda aliases such as `Fodpd`, `Foodpanda` and `Food Panda`.
+- Extraction of the reporting day from the first line.
+- Extraction of the reporter's name from the `Rgds:` line.
+- Detection of missing, invalid, ambiguous or repeated fields.
+
+Use Python Decimal for monetary values where appropriate. Avoid floating-point precision issues.
+
+Do not treat missing fields as zero automatically.
+
+## 6. Automatic Form Population
+
+When the user clicks **Extract Sales Data**:
+
+1. Send the pasted message to a dedicated Django parsing endpoint using AJAX or Fetch API.
+2. Extract and validate the sales information on the server.
+3. Return the extracted information as a JSON response.
+4. Automatically populate the corresponding fields in the existing daily sales entry form.
+5. Highlight the automatically populated fields temporarily.
+6. Display a success notification when extraction is completed.
+7. Display warnings for missing, invalid or ambiguous values.
+8. Allow the user to review and manually correct the populated values before submission.
+
+The extraction process must not reload the entire page or save anything to the database.
+
+## 7. Sales Date Handling
+
+The sample message starts with `08.FMP`, where `08` represents the reporting day.
+
+Implement the following date-handling logic:
+
+- Extract the reporting day from the message.
+- Use the existing selected sales date as the reference for month and year.
+- Suggest the corresponding complete sales date.
+- Use the existing Asia/Dhaka timezone configuration.
+- Allow the user to review and change the suggested date.
+- Handle month-end and year-end scenarios carefully.
+- Reject invalid calendar dates.
+- Never silently assign an uncertain reporting date.
+
+For example, if the reporting period is December 2026 and the message starts with `08.FMP`, suggest `08-12-2026`.
+
+## 8. Django Backend Implementation
+
+Inspect the existing project structure before making changes.
+
+Implement the feature using the project's existing architectural conventions.
+
+Suggested components:
+
+- A reusable Python utility function for parsing WhatsApp sales messages.
+- A dedicated Django view for handling extraction requests.
+- A URL route for the extraction endpoint.
+- JavaScript for asynchronous requests and automatic form population.
+- Django unit tests for the parser and endpoint.
+
+Suggested endpoint:
+
+```text
+/kingsapp/parse-sales-message/
+```
+
+The endpoint must:
+
+- Accept POST requests only.
+- Require an authenticated user with appropriate permissions.
+- Enforce CSRF protection.
+- Validate the input message and its length.
+- Return structured JSON responses.
+- Handle exceptions gracefully.
+- Never expose sensitive system information.
+
+Follow the existing project naming conventions rather than introducing unnecessary dependencies.
+
+## 9. Data Validation and Duplicate Prevention
+
+Before allowing the final sales submission:
+
+- Validate all mandatory sales fields.
+- Validate monetary values according to existing business rules.
+- Check whether sales data already exists for the selected reporting date and relevant business entity.
+- Prevent accidental duplicate entries.
+- Display a clear warning if a record already exists.
+- Do not automatically overwrite existing records.
+- Preserve all existing validation and authorization mechanisms.
+
+The user must explicitly review and submit the existing sales entry form before data is saved.
+
+## 10. Preserve Existing Business Logic
+
+This is a mandatory requirement.
+
+Do not modify:
+
+- Existing sales calculation logic.
+- Existing Foodpanda commission calculation.
+- Existing database models unnecessarily.
+- Existing revenue and profit calculation logic.
+- Existing monthly reporting logic.
+- Existing archive functionality.
+- Existing dashboard calculations.
+- Existing authentication and authorization.
+- Existing manual sales entry functionality.
+- Existing database records.
+
+The Smart Sales Entry feature should work as an additional input mechanism for the existing form.
+
+Both manual entry and smart entry must use the same existing final submission and database-saving process.
+
+## 11. Error Handling
+
+Display clear and user-friendly messages, such as:
+
+- "Sales data extracted successfully. Please review before saving."
+- "Please paste a valid WhatsApp sales message."
+- "Foodpanda amount could not be identified."
+- "Invalid reporting date."
+- "Sales data already exists for the selected date."
+- "Ambiguous amount detected. Please verify before saving."
+
+If extraction fails, preserve the pasted message and any existing manually entered form values.
+
+## 12. Testing Requirements
+
+Test the implementation using the following scenarios:
+
+1. Standard WhatsApp sales message.
+2. Message containing zero amounts.
+3. Message containing comma-separated amounts.
+4. Message containing decimal amounts.
+5. Message with missing fields.
+6. Message with lowercase field names.
+7. Message with extra spaces and blank lines.
+8. Message with a different field order.
+9. Message containing invalid or ambiguous amounts.
+10. Message containing duplicate field labels.
+11. Duplicate daily sales entry.
+12. Month-end and year-end date handling.
+13. Existing manual sales entry.
+14. Successful extraction and final database submission.
+15. Unauthorized access to the parsing endpoint.
+
+Run Django system checks and relevant automated tests after implementation.
+
+## 13. Future Extensibility
+
+Design the parsing utility as an independent, reusable component so that it can later be integrated with:
+
+- WhatsApp Business Cloud API.
+- n8n automation.
+- OpenAI API.
+- Google Gemini API.
+- Automated daily sales reporting.
+
+Do not implement these external integrations at this stage.
+
+## 14. Expected Deliverables
+
+After completing the implementation, provide:
+
+- A summary of the implemented feature.
+- A list of all created and modified files.
+- The identified mapping between WhatsApp message labels and existing Django fields.
+- An explanation of the parsing and validation logic.
+- Any unresolved business field mappings or assumptions.
+- Test results.
+- Instructions for testing the feature locally.
+- Any additional configuration requirements.
+
+Implement this feature meticulously, maintain clean and reusable code, and ensure that all existing SalesLook functionality remains operational.
+
+**Final instruction: Implement Smart Sales Entry as a non-disruptive enhancement to the existing daily sales entry page. Do not redesign unrelated pages or modify existing business logic.**

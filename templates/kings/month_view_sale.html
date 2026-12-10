@@ -1,59 +1,63 @@
+{% extends 'base_adminlte.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Daily Sales - {{ archive.month|date:"F Y" }}</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'css/kingshowdata.css' %}">
-</head>
-<body>
-    {% include 'kings/kingsnavbar.html' %}
-    
-    <h1>Daily Sales Breakdown</h1>
-    <h2>{{ archive.month|date:"F Y" }}</h2>
-
-    <div class="main-container" style="justify-content: center;">
-        <div class="report-section">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Date</th>
-                        <th>FMP Sale</th>
-                        <th>Foodpanda Sale</th>
-                        <th>Total Sale</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for sale in daily_sales %}
-                    <tr>
-                        <td>{{ sale.create_date|date:"d M Y" }}</td>
-                        <td>{{ sale.FMP_sale|floatformat:2 }}</td>
-                        <td>{{ sale.foodpanda|floatformat:2 }}</td>
-                        <td>{{ sale.total_sale|floatformat:2 }}</td>
-                    </tr>
-                    {% empty %}
-                    <tr>
-                        <td colspan="4" style="text-align: center;">No sales data found for this month.</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-                <tfoot>
-                    <tr style="font-weight: bold; background-color: #f2f2f2;">
-                        <td style="text-align: right;">Monthly Total:</td>
-                        <td>{{ archive.total_fmp_sale|floatformat:2 }}</td>
-                        <td>{{ archive.total_foodpanda_sale|floatformat:2 }}</td>
-                        <td>{{ archive.grand_total_sale|floatformat:2 }}</td>
-                    </tr>
-                </tfoot>
-            </table>
-            <div style="margin-top: 20px; text-align: center;">
-                <a href="{% url 'show_archive' %}" style="text-decoration: none; color: #333; font-weight: 600;">&larr; Back to Archives</a>
+{% block title %}Monthly Sales Report - {{ archive.month|date:"F Y" }}{% endblock %}
+{% block header_label %}Monthly sales report{% endblock %}
+{% block dashboard_active %}{% endblock %}
+{% block dashboard_current %}{% endblock %}
+{% block archive_active %} active{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/kings-month-report.css' %}">{% endblock %}
+{% block content %}
+<div class="monthly-report">
+    <div class="page-heading">
+        <div><p class="eyebrow">SALES HISTORY</p><h1>Monthly Sales Report</h1><p>Daily sales breakdown for {{ archive.month|date:"F Y" }}.</p></div>
+        <nav aria-label="Breadcrumb"><ol class="breadcrumb mb-0"><li class="breadcrumb-item"><a href="{% url 'showdata' %}">Dashboard</a></li><li class="breadcrumb-item"><a href="{% url 'show_archive' %}">Archive</a></li><li class="breadcrumb-item active" aria-current="page">Monthly report</li></ol></nav>
+    </div>
+    <section class="card monthly-report-card" aria-labelledby="monthly-report-heading">
+        <div class="card-header">
+            <div class="monthly-report-title">
+                <span class="monthly-report-icon" aria-hidden="true"><span class="sidebar-icon icon-bar-chart"></span></span>
+                <div><h2 class="card-title" id="monthly-report-heading">Daily Sales Breakdown</h2><p class="card-subtitle">All amounts in Bangladeshi Taka (Tk).</p></div>
+            </div>
+            <div class="report-period"><span>Report month</span>{{ archive.month|date:"F Y" }}</div>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive" tabindex="0" role="region" aria-label="Monthly sales report; scroll horizontally to see all columns">
+                <table class="table table-bordered table-striped table-hover sales-table monthly-sales-table">
+                    <caption class="visually-hidden">Daily sales and monthly totals for {{ archive.month|date:"F Y" }}, in Bangladeshi Taka.</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Date</th>
+                            <th scope="col" class="amount">FMP Sale (Tk)</th>
+                            <th scope="col" class="amount">Foodpanda Sale (Tk)</th>
+                            <th scope="col" class="amount">Total Sale (Tk)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for sale in daily_sales %}
+                        <tr>
+                            <td>{{ sale.create_date|date:"d M Y" }}</td>
+                            <td class="amount">{{ sale.FMP_sale|floatformat:2 }}</td>
+                            <td class="amount">{{ sale.foodpanda|floatformat:2 }}</td>
+                            <td class="amount daily-total">{{ sale.total_sale|floatformat:2 }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="empty-row">No sales data found for this month.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th scope="row" class="amount">Monthly Total:</th>
+                            <td class="amount">{{ archive.total_fmp_sale|floatformat:2 }}</td>
+                            <td class="amount">{{ archive.total_foodpanda_sale|floatformat:2 }}</td>
+                            <td class="amount grand-total">{{ archive.grand_total_sale|floatformat:2 }}</td>
+                        </tr>
+                    </tfoot>
+                </table>
             </div>
         </div>
-    </div>
-</body>
-</html>
+        <div class="card-footer"><a href="{% url 'show_archive' %}" class="btn btn-outline-secondary"><span aria-hidden="true">&larr;</span> Back to Archives</a></div>
+    </section>
+</div>
+{% endblock %}

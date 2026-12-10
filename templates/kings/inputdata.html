@@ -1,41 +1,70 @@
+{% extends 'base_adminlte.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Input Sale Data</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'css/kingsinputdata.css' %}">
-</head>
-<body>
-   <link rel="stylesheet" href="{% static 'css/navbar.css' %}">
-
- {% include 'kings/kingsnavbar.html' %}  
-<main class="form-container">
-        <form method="post" action="">
-                 <!-- <h1>Input Sale Data</h1> -->
-            {% csrf_token %}
-            <div class="form-row">
-                {{ form.entity.label_tag }}
-                {{ form.entity }}
-            </div>
-            <div class="form-row">
-                {{ form.FMP_sale.label_tag }}
-                {{ form.FMP_sale }}
-            </div>
-            <div class="form-row">
-                {{ form.foodpanda.label_tag }}
-                {{ form.foodpanda }}
-            </div>
-            <div class="form-row">
-                {{ form.create_date.label_tag }}
-                {{ form.create_date }}
-            </div>
-            <button type="submit">Save</button>
-        </form>
-    </main>
-</body>
-</html>
+{% block title %}Sales Entry | King's{% endblock %}
+{% block header_label %}Sales entry{% endblock %}
+{% block dashboard_active %}{% endblock %}
+{% block dashboard_current %}{% endblock %}
+{% block entry_active %} active{% endblock %}
+{% block entry_current %}aria-current="page"{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/kings-entry.css' %}">{% endblock %}
+{% block content %}
+<div class="entry-page">
+  <div class="page-heading">
+    <div><p class="eyebrow">DAILY SALES</p><h1>Sales Entry</h1><p>Record sales for King's Confectionery.</p></div>
+    <nav aria-label="Breadcrumb"><ol class="breadcrumb mb-0"><li class="breadcrumb-item"><a href="{% url 'showdata' %}">Dashboard</a></li><li class="breadcrumb-item active" aria-current="page">Sales Entry</li></ol></nav>
+  </div>
+  {% if messages %}
+    {% for message in messages %}
+      <div role="alert" class="alert {% if message.level == 40 %}alert-danger{% elif message.level == 30 %}alert-warning{% elif message.level == 25 %}alert-success{% else %}alert-info{% endif %} {% if message.tags %}{{ message.tags }}{% endif %}">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+  <details class="card mb-3">
+    <summary class="card-header"><i class="bi bi-whatsapp" aria-hidden="true"></i> Smart Sales Entry</summary>
+    <div class="card-body" id="smart-sales" data-url="{% url 'parse_sales_message' %}">
+      <p>Select the reporting month and year in the sales date below, then paste and extract. Review all values before clicking Save. Additional message fields are for review only.</p>
+      <label for="sales-message">WhatsApp sales message</label>
+      <textarea id="sales-message" class="form-control" rows="9" maxlength="10000" placeholder="Paste your daily WhatsApp sales message here..."></textarea>
+      <button type="button" id="extract-sales" class="btn btn-primary mt-2">Extract Sales Data</button>
+      <button type="button" id="clear-sales" class="btn btn-secondary mt-2">Clear</button>
+      <pre id="sales-result" class="mt-3 text-wrap" role="status" aria-live="polite"></pre>
+    </div>
+  </details>
+  <script src="{% static 'js/smart-sales.js' %}" defer></script>
+  <section class="card card-outline entry-card" aria-labelledby="entry-title">
+    <div class="card-header"><h2 class="card-title" id="entry-title">Daily sales details</h2><p class="card-subtitle">Enter amounts in Bangladeshi Taka (Tk). <span class="entry-required">*</span> indicates a required field.</p></div>
+    <form method="post" action="">
+      {% csrf_token %}
+      <div class="card-body">
+        {% if form.errors %}<div class="alert alert-danger" role="alert">Please correct the errors below before saving.{{ form.non_field_errors }}</div>{% endif %}
+        <div class="row g-4">
+          <div class="col-12 entry-field{% if form.entity.errors %} entry-field-invalid{% endif %}">
+            <div class="entry-label">{{ form.entity.label_tag }}{% if form.entity.field.required %}<span class="entry-required" aria-hidden="true">*</span>{% endif %}</div>
+            {{ form.entity }}
+            {{ form.entity.errors }}
+            {% if form.entity.help_text %}<div class="form-text">{{ form.entity.help_text }}</div>{% endif %}
+          </div>
+          <div class="col-12 col-md-6 entry-field{% if form.FMP_sale.errors %} entry-field-invalid{% endif %}">
+            <div class="entry-label">{{ form.FMP_sale.label_tag }}{% if form.FMP_sale.field.required %}<span class="entry-required" aria-hidden="true">*</span>{% endif %}</div>
+            {{ form.FMP_sale }}
+            {{ form.FMP_sale.errors }}
+            {% if form.FMP_sale.help_text %}<div class="form-text">{{ form.FMP_sale.help_text }}</div>{% endif %}
+          </div>
+          <div class="col-12 col-md-6 entry-field{% if form.foodpanda.errors %} entry-field-invalid{% endif %}">
+            <div class="entry-label">{{ form.foodpanda.label_tag }}{% if form.foodpanda.field.required %}<span class="entry-required" aria-hidden="true">*</span>{% endif %}</div>
+            {{ form.foodpanda }}
+            {{ form.foodpanda.errors }}
+            {% if form.foodpanda.help_text %}<div class="form-text">{{ form.foodpanda.help_text }}</div>{% endif %}
+          </div>
+          <div class="col-12 col-md-6 entry-field{% if form.create_date.errors %} entry-field-invalid{% endif %}">
+            <div class="entry-label">{{ form.create_date.label_tag }}{% if form.create_date.field.required %}<span class="entry-required" aria-hidden="true">*</span>{% endif %}</div>
+            {{ form.create_date }}
+            {{ form.create_date.errors }}
+            {% if form.create_date.help_text %}<div class="form-text">{{ form.create_date.help_text }}</div>{% endif %}
+          </div>
+        </div>
+      </div>
+      <div class="card-footer entry-actions"><button type="submit" class="btn btn-brand">Save</button></div>
+    </form>
+  </section>
+</div>
+{% endblock %}
