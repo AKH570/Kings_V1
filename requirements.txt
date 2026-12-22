@@ -7,3 +7,6 @@ pytz>=2026.1.post1
 six>=1.17.0
 sqlparse>=0.5.5
 tzdata>=2025.3
+
+openpyxl>=3.1,<4
+reportlab>=4,<5

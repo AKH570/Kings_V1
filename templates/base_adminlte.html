@@ -32,13 +32,23 @@
             <li class="nav-item"><a class="nav-link{% block dashboard_active %} active{% endblock %}" {% block dashboard_current %}aria-current="page"{% endblock %} href="{% url 'showdata' %}"><span class="sidebar-icon icon-speedometer2" aria-hidden="true"></span><p>Dashboard</p></a></li>
             <li class="nav-item"><a class="nav-link{% block archive_active %}{% endblock %}" {% block archive_current %}{% endblock %} href="{% url 'show_archive' %}"><span class="sidebar-icon icon-archive" aria-hidden="true"></span><p>Archive</p></a></li>
             {% with current=request.resolver_match.url_name %}
-            <li class="nav-item{% if current == 'psd' or current == 'addprofit' or current == 'update_profit_distribution' %} menu-open{% endif %}">
-              <button type="button" class="nav-link revenue-toggle{% if current == 'psd' or current == 'addprofit' or current == 'update_profit_distribution' %} revenue-current{% endif %}" aria-controls="revenue-submenu" aria-expanded="{% if current == 'psd' or current == 'addprofit' or current == 'update_profit_distribution' %}true{% else %}false{% endif %}">
+            <li class="nav-item{% if current == 'psd' or current == 'addprofit' or current == 'update_profit_distribution' or '/monthly-accounts/' in request.path %} menu-open{% endif %}">
+              <button type="button" class="nav-link revenue-toggle{% if current == 'psd' or current == 'addprofit' or current == 'update_profit_distribution' or '/monthly-accounts/' in request.path %} revenue-current{% endif %}" aria-controls="revenue-submenu" aria-expanded="{% if current == 'psd' or current == 'addprofit' or current == 'update_profit_distribution' or '/monthly-accounts/' in request.path %}true{% else %}false{% endif %}">
                 <span class="sidebar-icon icon-wallet2" aria-hidden="true"></span><p>Revenue<span class="nav-arrow sidebar-icon icon-chevron-right" aria-hidden="true"></span></p>
               </button>
               <ul class="nav nav-treeview" id="revenue-submenu">
                 <li class="nav-item"><a class="nav-link{% if current == 'psd' or current == 'update_profit_distribution' %} active{% endif %}" {% if current == 'psd' or current == 'update_profit_distribution' %}aria-current="page"{% endif %} href="{% url 'psd' %}"><span class="sidebar-icon icon-bar-chart" aria-hidden="true"></span><p>Revenue Overview</p></a></li>
                 <li class="nav-item"><a class="nav-link{% if current == 'addprofit' %} active{% endif %}" {% if current == 'addprofit' %}aria-current="page"{% endif %} href="{% url 'addprofit' %}"><span class="sidebar-icon icon-plus-circle" aria-hidden="true"></span><p>Add Profit</p></a></li>
+                {% if perms.kingsapp.view_monthlyaccounts %}
+                <li class="nav-item accounts-monthly-menu"><details {% if '/monthly-accounts/' in request.path %}open{% endif %}><summary {% if '/monthly-accounts/' in request.path %}class="active"{% endif %}><span class="sidebar-icon icon-wallet2" aria-hidden="true"></span> Monthly Accounts</summary><ul class="nav flex-column">
+                  <li class="nav-item"><a class="nav-link{% if section == 'dashboard' %} active{% endif %}" {% if section == 'dashboard' %}aria-current="page"{% endif %} href="{% url 'monthly_accounts' 'dashboard' %}"><span class="sidebar-icon icon-bar-chart" aria-hidden="true"></span><p>Accounts Dashboard</p></a></li>
+                  <li class="nav-item"><a class="nav-link{% if section == 'transactions' %} active{% endif %}" {% if section == 'transactions' %}aria-current="page"{% endif %} href="{% url 'monthly_accounts' 'transactions' %}"><span class="sidebar-icon icon-bar-chart" aria-hidden="true"></span><p>Add Income / Expense</p></a></li>
+                  <li class="nav-item"><a class="nav-link{% if section == 'statement' %} active{% endif %}" {% if section == 'statement' %}aria-current="page"{% endif %} href="{% url 'monthly_accounts' 'statement' %}"><span class="sidebar-icon icon-bar-chart" aria-hidden="true"></span><p>Monthly Accounts Statement</p></a></li>
+                  <li class="nav-item"><a class="nav-link{% if section == 'reserves' %} active{% endif %}" {% if section == 'reserves' %}aria-current="page"{% endif %} href="{% url 'monthly_accounts' 'reserves' %}"><span class="sidebar-icon icon-bar-chart" aria-hidden="true"></span><p>Reserve Fund Management</p></a></li>
+                  <li class="nav-item"><a class="nav-link{% if section == 'distribution' %} active{% endif %}" {% if section == 'distribution' %}aria-current="page"{% endif %} href="{% url 'monthly_accounts' 'distribution' %}"><span class="sidebar-icon icon-bar-chart" aria-hidden="true"></span><p>Profit Distribution</p></a></li>
+                  <li class="nav-item"><a class="nav-link{% if section == 'history' %} active{% endif %}" {% if section == 'history' %}aria-current="page"{% endif %} href="{% url 'monthly_accounts' 'history' %}"><span class="sidebar-icon icon-bar-chart" aria-hidden="true"></span><p>Accounts History</p></a></li>
+                </ul></details></li>
+                {% endif %}
               </ul>
             </li>
             {% endwith %}

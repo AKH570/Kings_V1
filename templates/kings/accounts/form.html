@@ -1,0 +1,12 @@
+{% extends 'kings/accounts/base.html' %}
+{% block accounts_title %}{{ title }}{% endblock %}
+{% block accounts_content %}
+{% if period %}<p>Reporting period: <strong>{{ period }}</strong> · {{ period.status }}. Transaction dates may fall after the reporting month.</p>{% endif %}
+{% if previous %}<div class="alert alert-info">Carry-forward source: {{ previous }} ({{ previous.status }}). Opening cash uses completed transactions. Outstanding reserves, loans and unpaid obligations carry forward together; the source is then frozen.</div>{% endif %}
+<div class="card"><div class="card-body"><form method="post" class="accounts-form">{% csrf_token %}
+{{ form.non_field_errors }}
+{% for field in form %}{% if field.is_hidden %}{{ field }}{{ field.errors }}{% else %}<div class="accounts-field"><label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span aria-label="required">*</span>{% endif %}</label>{{ field }}{{ field.errors }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}</div>{% endif %}{% endfor %}
+<div class="accounts-actions"><button class="btn btn-primary" type="submit">Save</button>{% if period %}<a href="{% url 'monthly_accounts_home' %}?month={{ period.reporting_month }}&year={{ period.reporting_year }}" class="btn btn-outline-secondary">Cancel</a>{% endif %}</div>
+</form></div></div>
+{% if categories %}{{ categories|json_script:'accounts-categories' }}<p class="text-muted">Equipment payments belong under Other expenses. Describe the specific expense in Particulars. Use a reference number to identify the payment across settlement periods.</p>{% endif %}
+{% endblock %}

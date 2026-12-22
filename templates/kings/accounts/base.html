@@ -1,0 +1,14 @@
+{% extends 'base_adminlte.html' %}
+{% load static %}
+{% block title %}Monthly Accounts | King's{% endblock %}
+{% block header_label %}Monthly accounts{% endblock %}
+{% block dashboard_active %}{% endblock %}{% block dashboard_current %}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/monthly-accounts.css' %}">{% endblock %}
+{% block content %}
+<div class="accounts-page">
+  <div class="accounts-heading"><div><p class="text-muted">KING'S CONFECTIONERY · FINANCIAL WORKSPACE</p><h1>{% block accounts_title %}Monthly Accounts{% endblock %}</h1></div><a href="{% url 'monthly_accounts_home' %}" class="btn btn-outline-secondary">Accounts Dashboard</a></div>
+  {% for message in messages %}<div role="status" class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-success{% endif %}">{{ message }}</div>{% endfor %}
+  {% block accounts_content %}{% endblock %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'vendor/chartjs/chart.umd.js' %}" defer></script><script src="{% static 'js/monthly-accounts.js' %}" defer></script>{% endblock %}

@@ -1,0 +1,560 @@
+# Implement Monthly Accounts Summary and Profit Distribution Module in SalesLook
+
+## 1. Project context
+
+I have an existing Django-based web portal named SalesLook for managing the daily sales, monthly sales, revenue, and profit distribution of King's Confectionery.
+
+Existing dashboard:
+
+http://127.0.0.1:8000/kingsapp/showdata/
+
+Implement a new module named **Monthly Accounts Summary** based on the attached monthly income and expense statement.
+
+Use the existing AdminLTE v4.10.4 design framework.
+
+Reference template directory:
+
+`E:\Project-django\dashboard\admin-lte-v4.10.4\dist\`
+
+Use the following reference templates where appropriate:
+
+- `dist/index.html`
+- `dist/forms/advanced.html`
+- `dist/tables/data.html`
+
+Before implementation, thoroughly inspect the existing Django project structure, models, views, forms, URLs, templates, static files, authentication, sidebar navigation, and the existing `kingsProfit` model.
+
+Do not modify or break existing sales, revenue, Foodpanda commission, archive, or profit calculation functionality.
+
+## 2. Sidebar navigation
+
+Under the existing Revenue sidebar menu, add a submenu named Monthly Accounts.
+
+Include the following submenu items:
+
+- Accounts Dashboard
+- Add Income / Expense
+- Monthly Accounts Statement
+- Reserve Fund Management
+- Profit Distribution
+- Accounts History
+
+Maintain the existing sidebar design, icons, indentation, active menu highlighting, and responsive behavior.
+
+Suggested base URL:
+
+`/kingsapp/monthly-accounts/`
+
+Adapt the URL structure to the existing project conventions.
+
+## 3. Database model design
+
+Create appropriate Django models after inspecting existing models to avoid duplication.
+
+### A. MonthlyAccounts
+
+Include the following fields:
+
+- Reporting month
+- Reporting year
+- Opening balance
+- Statement date
+- Service charge percentage, default 10%
+- Optional service charge override amount
+- Override reason
+- Total number of shares, default 8
+- Proposed distribution date
+- Status: Draft, Finalized, Distributed
+- Remarks
+- Created by
+- Created at
+- Updated at
+
+Ensure that only one monthly accounts summary exists for each reporting month and year for King's Confectionery.
+
+### B. AccountsTransaction
+
+Create a transaction model associated with MonthlyAccounts.
+
+Include:
+
+- Monthly accounts reference
+- Transaction date
+- Transaction type: Cash In or Cash Out
+- Transaction category
+- Particulars or description
+- Amount
+- Payment method
+- Reference number
+- Remarks
+- Created by
+- Created at
+- Updated at
+
+Support configurable categories, including:
+
+- King's monthly income
+- Pizza income
+- House rent received
+- Loan received
+- Other income
+- Equipment payment
+- House rent paid
+- Electricity bill paid
+- Maintenance expense
+- Loan repayment
+- Other expenses
+
+Allow transactions occurring after the reporting month to be associated with that month's settlement statement.
+
+For example, October 2026 income may be received in December 2026.
+
+### C. ReserveFund
+
+Create a separate reserve fund model to manage earmarked funds.
+
+Include:
+
+- Monthly accounts reference
+- Reserve category
+- Description
+- Reserved amount
+- Utilized amount
+- Outstanding reserve balance
+- Applicable month
+- Applicable year
+- Status: Reserved, Partially Utilized, Utilized, Released
+- Remarks
+- Created at
+- Updated at
+
+Default reserve categories:
+
+- House rent
+- Electricity bill
+- Maintenance
+- Equipment
+- Emergency fund
+- Other reserves
+
+Reserve allocation must not be treated as an actual cash-out transaction.
+
+When a reserved expense is paid, record the actual cash-out transaction and reduce the associated reserve balance within the same atomic database operation.
+
+Prevent duplicate deductions.
+
+### D. Profit Distribution
+
+Inspect the existing `kingsProfit` model before creating any new profit distribution model.
+
+Reuse or extend the existing model wherever appropriate.
+
+Maintain compatibility with all existing records and functionality.
+
+The net distributable profit calculated by Monthly Accounts should be transferred to the existing `distributionAmount` field only through an explicit authorized finalization or distribution workflow.
+
+Prevent duplicate profit records for the same reporting month.
+
+## 4. Financial calculation logic
+
+Implement all calculations in a reusable backend service layer.
+
+Use Python Decimal and Django DecimalField for monetary calculations. Never use floating-point arithmetic for financial amounts.
+
+Implement the following formulas:
+
+```python
+total_cash_in = sum(income_transactions)
+
+total_cash_out = sum(actual_expense_transactions)
+
+available_cash = (
+    opening_balance
+    + total_cash_in
+    - total_cash_out
+)
+
+total_reserve = sum(outstanding_reserve_amounts)
+
+gross_distributable_profit = (
+    available_cash
+    - total_reserve
+)
+
+service_charge = (
+    gross_distributable_profit
+    * service_charge_percentage
+    / 100
+)
+
+net_distributable_profit = (
+    gross_distributable_profit
+    - service_charge
+)
+
+profit_per_share = (
+    net_distributable_profit
+    / total_number_of_shares
+)
+```
+
+If a valid manual service charge override is provided, use the override amount instead of the automatically calculated service charge.
+
+Display both the calculated and overridden amounts for transparency.
+
+Require a reason and authorized user permission for manual overrides.
+
+Calculate the projected closing cash balance as:
+
+```python
+projected_closing_balance = (
+    available_cash
+    - service_charge
+    - net_distributable_profit
+)
+```
+
+The actual closing cash balance must reflect only completed cash transactions.
+
+Do not deduct unpaid service charges or undistributed profits from actual cash.
+
+Track these as outstanding obligations until payment is completed.
+
+Distinguish between actual cash balance, reserved cash, outstanding obligations, and freely available cash.
+
+Prevent profit distribution when available cash is insufficient or the distributable amount is negative.
+
+Prevent division by zero.
+
+Use appropriate currency rounding and handle any residual amount arising from per-share rounding.
+
+Loan receipts must be identified as liabilities, not earned revenue. Clearly distinguish cash available for distribution from accounting profit. Provide an explicit policy for excluding outstanding loan liabilities from distributable funds. Do not silently change existing historical calculations.
+
+## 5. Monthly Accounts Dashboard
+
+Create a modern, professional, responsive dashboard using the existing AdminLTE v4.10.4 layout.
+
+Add month and year selection filters.
+
+Display the following summary cards:
+
+1. Opening Balance
+2. Total Cash Received
+3. Total Actual Expenses
+4. Available Cash Balance
+5. Total Reserve Funds
+6. Gross Distributable Profit
+7. Service Charge
+8. Net Distributable Profit
+9. Profit Per Share
+10. Closing Cash Balance
+
+Use appropriate AdminLTE and Bootstrap colors:
+
+- Blue for available cash
+- Green for income and profit
+- Red for expenses
+- Orange for reserve funds
+- Purple for profit per share
+- Teal for closing balance
+
+Use appropriate Bootstrap icons.
+
+Include charts for:
+
+- Monthly income versus expenses
+- Expense breakdown by category
+- Reserve fund breakdown
+- Profit distribution trend for the last 12 months
+- Monthly closing balance trend
+
+Use the existing charting library if available. Otherwise, integrate a compatible Chart.js implementation.
+
+Do not introduce duplicate Bootstrap, JavaScript, or CSS dependencies.
+
+## 6. Income and expense entry page
+
+Create a user-friendly transaction entry form using the AdminLTE advanced form template.
+
+Include:
+
+- Reporting month and year
+- Transaction date
+- Transaction type
+- Category
+- Particulars
+- Amount
+- Payment method
+- Reference number
+- Remarks
+
+Provide Add, Edit, and authorized Delete functionality.
+
+Filter transaction categories dynamically based on the selected transaction type.
+
+Show the updated transaction list and financial summary after successful submission.
+
+Use Django messages for success and error notifications.
+
+Implement both frontend and backend validation.
+
+## 7. Monthly accounts statement
+
+Create a detailed accounts statement similar to the attached Excel sheet.
+
+Report title:
+
+King's Confectionery — Monthly Accounts Summary
+
+Display the reporting month, year, and statement preparation date.
+
+The main cash transaction table should contain:
+
+| SL | Date | Particulars | Cash In | Cash Out | Running Balance | Action |
+|---|---|---|---|---|---|---|
+
+Requirements:
+
+- Show opening balance as the first row.
+- Calculate running balance automatically.
+- Order transactions by transaction date and a stable sequence.
+- Display cash received in green.
+- Display cash paid in red.
+- Display amounts with thousand separators.
+- Display transaction totals in the footer.
+- Provide search, filtering, sorting, and pagination.
+- Preserve the correct chronological running balance when filtering or sorting.
+- Do not store running balances as manually editable fields.
+
+Below the transaction table, display separate sections for:
+
+### Reserve Fund Summary
+
+- House rent reserve
+- Electricity bill reserve
+- Maintenance reserve
+- Other reserves
+- Total outstanding reserve funds
+
+### Profit Distribution Summary
+
+- Available cash
+- Total reserved funds
+- Gross distributable profit
+- Service charge percentage
+- Calculated service charge
+- Service charge override, if applicable
+- Net distributable profit
+- Total number of shares
+- Profit per share
+- Proposed distribution date
+- Actual closing cash balance
+- Projected closing cash balance
+
+Keep the statement visually clean and suitable for sharing with shareholders.
+
+## 8. Profit distribution workflow
+
+Implement the following controlled workflow:
+
+Draft → Finalized → Distributed
+
+While in Draft status:
+
+- Allow transaction entry and modification.
+- Allow reserve fund management.
+- Recalculate the financial summary dynamically.
+
+During finalization:
+
+- Validate all financial calculations.
+- Show a confirmation dialog.
+- Save a financial snapshot for audit purposes.
+- Create or update the associated existing `kingsProfit` record without duplication.
+- Prevent unauthorized modification of finalized records.
+
+During distribution:
+
+- Record the actual payment date.
+- Record the actual service charge payment and profit distribution as cash-out transactions when paid.
+- Update the distribution status.
+- Prevent duplicate payments or duplicate distribution.
+- Update the actual closing balance.
+
+Use `transaction.atomic()` and appropriate database constraints to protect against duplicate submissions and concurrent updates.
+
+For finalized records, provide an authorized reversal or reopening workflow with audit history instead of allowing unrestricted deletion.
+
+## 9. Monthly balance carry-forward
+
+Implement a controlled opening balance carry-forward mechanism.
+
+When creating a new monthly accounts record:
+
+- Suggest the previous finalized period's actual closing balance.
+- Carry forward outstanding reserve funds.
+- Carry forward outstanding liabilities and unpaid obligations.
+- Prevent overlapping transactions between monthly settlement periods.
+- Prevent duplicate reserve allocations.
+
+Allow authorized manual adjustment with a mandatory reason.
+
+Do not automatically use the previous month's projected closing balance as the actual opening balance.
+
+## 10. Report export
+
+Provide the following export options:
+
+- Print statement
+- Download PDF
+- Download Excel
+
+The exported statement must include:
+
+- Company name
+- Reporting month and year
+- Transaction details
+- Opening and closing balances
+- Reserve fund summary
+- Profit distribution summary
+- Profit per share
+- Distribution date
+- Statement preparation date
+
+Use a clean A4 landscape print layout where appropriate.
+
+Reuse existing project export libraries if available.
+
+## 11. Reference data for testing
+
+Use the following data from the October 2026 accounts statement as a test fixture only.
+
+Opening balance: BDT 510,000
+
+### Cash-in transactions
+
+| Particulars | Amount |
+|---|---:|
+| Loan received from Lazz | 5,000 |
+| Deposit from Pizza | 48,000 |
+| Received from King's for October 2026 | 677,381 |
+| House rent received from King's | 36,000 |
+
+### Actual cash-out transactions
+
+| Particulars | Amount |
+|---|---:|
+| Oven Sinmag due payment | 100,000 |
+| November 2026 house rent paid | 206,000 |
+| September 2026 electricity bill paid | 142,103 |
+| Maintenance withdrawal by Hasib | 11,000 |
+
+### Reserved funds
+
+| Particulars | Amount |
+|---|---:|
+| December 2026 house rent reserve | 206,000 |
+| October 2026 electricity bill reserve | 145,401 |
+| Maintenance reserve | 98,277 |
+
+Service charge percentage: 10%
+
+Manual service charge override: BDT 36,000
+
+Total number of shares: 8
+
+Proposed distribution date: 9 December 2026
+
+### Expected results for historical Excel reconciliation
+
+- Opening balance: 510,000
+- Total additional cash received: 766,381
+- Total actual expenses: 459,103
+- Available cash: 817,278
+- Total reserve funds: 449,678
+- Gross distributable profit: 367,600
+- Automatically calculated service charge: 36,760
+- Overridden service charge: 36,000
+- Net distributable profit: 331,600
+- Profit per share: 41,450
+- Projected closing balance after distribution: 449,678
+
+The historical Excel calculation includes loan receipts in available distributable funds. Reproduce this only for historical reconciliation and clearly flag the liability treatment. Do not automatically adopt this as the default policy for new periods.
+
+The source statement also contains inconsistent preparation and balance dates. Do not infer missing transaction dates or silently correct historical dates.
+
+Do not insert this test data into the production database automatically.
+
+## 12. Security and audit requirements
+
+- Require authentication for all accounts pages.
+- Follow existing user roles and permission structures.
+- Restrict financial data entry, editing, finalization, and distribution to authorized users.
+- Allow permitted shareholders to view reports without modifying records.
+- Use CSRF protection.
+- Validate all monetary amounts server-side.
+- Maintain audit history for financial changes.
+- Record the user responsible for each modification.
+- Prevent duplicate transactions and duplicate distribution.
+- Do not expose sensitive financial information publicly.
+
+## 13. Testing requirements
+
+Create automated Django tests covering:
+
+- Income and expense entry
+- Running balance calculations
+- Reserve fund calculations
+- Reserve utilization without double deduction
+- Automatic service charge calculation
+- Manual service charge override
+- Profit per share calculation
+- Loan liability treatment
+- Monthly opening balance carry-forward
+- Finalization and distribution
+- Duplicate submission prevention
+- Unauthorized access
+- Negative distributable profit
+- Zero-share validation
+- Historical Excel reconciliation
+- Existing sales and profit module regression tests
+
+## 14. Implementation approach
+
+Implement this feature incrementally.
+
+First, inspect the existing project and identify reusable components.
+
+Then:
+
+1. Prepare the implementation plan.
+2. Design the models and relationships.
+3. Implement the financial calculation service.
+4. Create Django migrations.
+5. Implement forms, views, and URLs.
+6. Implement AdminLTE templates and sidebar navigation.
+7. Implement reserve fund management.
+8. Integrate with the existing profit distribution module.
+9. Implement report exports.
+10. Run automated tests and Django system checks.
+
+Use Django ORM aggregation, `select_related()`, and `prefetch_related()` where appropriate to optimize performance.
+
+Avoid unnecessary database queries.
+
+Do not delete existing data, reset the database, or modify unrelated business logic.
+
+Do not hardcode October 2026 or the sample monetary amounts into application logic.
+
+At the end, provide:
+
+- Summary of implemented features
+- List of created and modified files
+- Database migration details
+- New URL endpoints
+- Financial calculation explanation
+- Test results
+- Instructions for running and testing the module locally
+- Any unresolved issues or assumptions requiring my approval
+
+The final implementation should be production-quality, financially accurate, maintainable, responsive, and fully integrated with the existing SalesLook portal.

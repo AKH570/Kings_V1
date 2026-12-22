@@ -142,9 +142,9 @@ class ProfitTests(TestCase):
         self.assertRedirects(response, reverse('psd'))
         profit = kingsProfit.objects.get()
         response = self.client.get(reverse('psd'))
-        self.assertContains(response, '<th>Profit Per Share</th>', html=True)
+        self.assertContains(response, '<th scope="col" class="amount">Profit Per Share</th>', html=True)
         self.assertContains(response, '10,000.00')
-        self.assertContains(response, 'readonly')
+        self.assertContains(self.client.get(reverse('addprofit')), 'readonly')
         response = self.client.post(reverse('update_profit_distribution', args=[profit.pk]), {
             'month': '2020-01', 'distributionAmount': '100000.05',
             'profit_per_share': '1.00',
@@ -176,4 +176,5 @@ class ProfitMigrationTests(TransactionTestCase):
                 self.assertEqual(profit.profit_per_share, Decimal(expected))
                 self.assertEqual(profit.remarks, 'Historical record')
         finally:
-            MigrationExecutor(connection).migrate(after)
+            restore = MigrationExecutor(connection)
+            restore.migrate(restore.loader.graph.leaf_nodes())

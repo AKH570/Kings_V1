@@ -213,7 +213,9 @@ def showArchive(request):
 @login_required(login_url='login')
 def profitDistribution(request, add_profit=False):
     # Get all kings profit data, ordered by month in descending order
-    kings_profit_data = kingsProfit.objects.order_by('-month')
+    kings_profit_data = kingsProfit.objects.select_related('monthly_accounts').order_by('-month')
+    if not request.user.has_perm('kingsapp.view_monthlyaccounts'):
+        kings_profit_data = kings_profit_data.filter(monthly_accounts__isnull=True)
     
     if request.method == 'POST':
         form = KingsProfitDataForm(request.POST)
@@ -253,6 +255,11 @@ def profitDistribution(request, add_profit=False):
 @login_required(login_url='login')
 def update_profit_distribution(request, pk):
     profit_data = get_object_or_404(kingsProfit, pk=pk)
+    if hasattr(profit_data, 'monthly_accounts'):
+        from .accounts_services import require
+        from .accounts_views import period_url
+        require(request.user, 'view_monthlyaccounts')
+        return redirect(period_url(profit_data.monthly_accounts, 'distribution'))
 
     if request.method == 'POST':
         form = KingsProfitDataForm(request.POST, instance=profit_data)

@@ -35,3 +35,26 @@ class KingsProfitDataAdmin(admin.ModelAdmin):
     readonly_fields = ('profit_per_share',)
     list_filter = ('status', 'month')
     date_hierarchy = 'month'
+
+    def has_change_permission(self, request, obj=None):
+        return super().has_change_permission(request, obj) and not (obj and hasattr(obj, 'monthly_accounts'))
+
+    def has_delete_permission(self, request, obj=None):
+        return super().has_delete_permission(request, obj) and not (obj and hasattr(obj, 'monthly_accounts'))
+
+    def delete_queryset(self, request, queryset):
+        from django.core.exceptions import PermissionDenied
+        if queryset.filter(monthly_accounts__isnull=False).exists():
+            raise PermissionDenied('Linked profit records cannot be deleted.')
+        super().delete_queryset(request, queryset)
+
+
+from .models import AccountsCategory
+
+@admin.register(AccountsCategory)
+class AccountsCategoryAdmin(admin.ModelAdmin):
+    list_display = ('name', 'transaction_type', 'role', 'active')
+    list_filter = ('transaction_type', 'active')
+
+    def has_delete_permission(self, request, obj=None):
+        return False

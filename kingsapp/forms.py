@@ -130,6 +130,8 @@ class KingsProfitDataForm(forms.ModelForm):
 
     def clean(self):
         cleaned_data = super().clean()
+        if self.instance.pk and hasattr(self.instance, 'monthly_accounts'):
+            raise ValidationError('Manage this linked record through Monthly Accounts.')
         distribution = cleaned_data.get('distributionAmount')
         total = cleaned_data.get('totalProfitAmount')
 
